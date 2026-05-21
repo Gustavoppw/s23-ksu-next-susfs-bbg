@@ -77,7 +77,51 @@ jobs:
           curl -L -o manual-hook.patch https://github.com/SukiSU-Ultra/SukiSU_patch/raw/83aa64b7548890bb1f2eff6c990c03a1802df27b/hooks/scope_min_manual_hooks_v1.6.patch
           patch -p1 --fuzz=3 < manual-hook.patch
           
+      - name: Verify KernelSU-Next files
+         run: |
+          set -euxo pipefail
+          cd kernel
           
+          echo "=== Checking KernelSU-Next directory ==="
+          if [ ! -d "KernelSU-Next" ]; then
+            echo "ERROR: KernelSU-Next directory not found!"
+            exit 1
+          fi
+          
+          echo "=== Listing KernelSU-Next structure ==="
+          ls -la KernelSU-Next/ | head -20
+          
+          echo "=== Checking for core KernelSU files ==="
+          required_files=(
+            "KernelSU-Next/kernel/core/init.c"
+            "KernelSU-Next/kernel/core/klog.c"
+            "KernelSU-Next/kernel/hook/syscall_hook.h"
+            "KernelSU-Next/kernel/Makefile"
+          )
+          
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "ERROR: Missing required file: $file"
+              exit 1
+            fi
+            echo "✓ Found: $file"
+          done
+          
+          echo "=== Checking drivers/kernelsu directory ==="
+          if [ ! -d "drivers/kernelsu" ]; then
+            echo "ERROR: drivers/kernelsu not found after setup!"
+            echo "Checking what was created:"
+            find . -maxdepth 2 -name "*kernelsu*" -o -name "*ksu*" 2>/dev/null | head -20
+            exit 1
+          fi
+          
+          ls -la drivers/kernelsu/ | head -20
+          
+          echo "=== Checking for compiled object files ==="
+          find drivers/kernelsu -name "*.c" -o -name "*.h" | wc -l
+          find drivers/kernelsu -name "*.c" | head -10
+          
+          echo "=== All verification checks passed! ==="
 
       - name: Set up swap space
         uses: pierotofy/set-swap-space@master
