@@ -78,7 +78,7 @@ jobs:
           patch -p1 --fuzz=3 < manual-hook.patch
           
       - name: Verify KernelSU-Next files
-         run: |
+        run: |
           set -euxo pipefail
           cd kernel
           
@@ -154,7 +154,7 @@ jobs:
         with:
           name: ${{steps.package.outputs.zip_name}}
           path: anykernel/
-      
+       
       - name: Create GitHub Release and upload asset
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
@@ -165,4 +165,4 @@ jobs:
           generate_release_notes: true
           files: ${{ steps.package.outputs.zip_path }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
