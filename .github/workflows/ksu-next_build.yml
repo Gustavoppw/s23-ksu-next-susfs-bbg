@@ -28,7 +28,7 @@ jobs:
 
       - name: Clone source
         run: |
-          git clone --depth=1 -b bka https://github.com/Evolution-X-Devices/kernel_samsung_sm8550.git kernel
+          git clone --depth=1 -b codespace-opulent-winner-pqq95r7g6673rq7q https://github.com/Evolution-X-Devices/kernel_samsung_sm8550.git kernel
 
           # Determine the current kernel version
           echo "KERNEL_VERSION=$(grep -m1 '^SUBLEVEL =' ./kernel/Makefile | awk '{print $3}')" >> $GITHUB_ENV
